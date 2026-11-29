@@ -1,0 +1,61 @@
+# =============================================================================
+# Clinora AI — Docker Compose Configuration (App + MySQL 8)
+# Start with: docker compose up --build
+# Works out of the box without requiring a local .env file.
+# =============================================================================
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: clinora-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-clinora_dev_root_password}
+      MYSQL_DATABASE: ${DB_NAME:-clinora_ai}
+      MYSQL_USER: ${DB_USER:-clinora_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-clinora_dev_password}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: clinora-app
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: ${DB_USER:-clinora_user}
+      DB_PASSWORD: ${DB_PASSWORD:-clinora_dev_password}
+      DB_NAME: ${DB_NAME:-clinora_ai}
+      DB_SSL: "false"
+      DB_CONNECT_RETRIES: "10"
+      DB_CONNECT_RETRY_DELAY_MS: "2000"
+      JWT_SECRET: ${JWT_SECRET:-}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-4-hydrogen}
+      GEMINI_LIVE_MODEL: ${GEMINI_LIVE_MODEL:-gemini-3.8-live}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  mysql_data:

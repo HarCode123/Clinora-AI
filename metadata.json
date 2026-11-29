@@ -1,0 +1,10 @@
+{
+  "name": "Clinora AI",
+  "description": "Multilingual AI Medical Assistant (English, Hindi & Tamil) - Modern healthcare frontend dashboard and records system.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

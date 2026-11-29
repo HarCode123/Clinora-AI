@@ -1,0 +1,19 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Docker & local database persistence
+.docker/
+docker-compose.override.yml
+mysql-data/
+
+# Local runtime JSON fallback stores
+users_local.json
+refresh_tokens_local.json
+consultation_transcripts_local.json
+electronic_medical_records_local.json
